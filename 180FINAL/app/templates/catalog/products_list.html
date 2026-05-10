@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Products · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Products</h1>
+      <p class="muted">Search by title/description and filter by vendor, color, size, and availability.</p>
+    </div>
+
+    <form class="filters" method="get" action="{{ url_for('catalog.products_list') }}">
+      <input class="input" name="q" placeholder="Search" value="{{ filters.q }}" />
+      <input class="input" name="vendor" placeholder="Vendor" value="{{ filters.vendor }}" />
+
+      <input class="input" name="color" placeholder="Color" value="{{ filters.color }}" />
+      <input class="input" name="size" placeholder="Size" value="{{ filters.size }}" />
+
+      <select class="input select" name="availability">
+        <option value="all" {% if filters.availability == 'all' %}selected{% endif %}>All</option>
+        <option value="in" {% if filters.availability == 'in' %}selected{% endif %}>In stock</option>
+        <option value="out" {% if filters.availability == 'out' %}selected{% endif %}>Out of stock</option>
+      </select>
+
+      <button class="btn" type="submit">Apply</button>
+    </form>
+
+    <div class="grid3">
+      {% for product in products %}
+        {% set d = discount_by_product_id.get(product.id) %}
+        {% set discount_active = d and ((not d.start_date_date) or d.start_date_date <= today) and ((not d.end_date_date) or d.end_date_date >= today) %}
+        {% set percent = (d.percent if discount_active else 0) %}
+        {% set discounted = (product.price * (1 - (percent / 100))) if discount_active else product.price %}
+
+        <a class="card card-link" href="{{ url_for('catalog.product_detail', product_id=product.id) }}">
+          <div class="card-title">{{ product.title }}</div>
+          <div class="muted">Vendor: {{ product.vendor.username }}</div>
+
+          <div class="price-row">
+            <div class="price">${{ '%.2f'|format(discounted) }}</div>
+            {% if discount_active %}
+              <div class="old">${{ '%.2f'|format(product.price) }}</div>
+            {% endif %}
+          </div>
+
+          {% if discount_active and d.end_date_date %}
+            <div class="muted tiny">Discount ends: {{ d.end_date_date }}</div>
+          {% endif %}
+
+          <div class="muted tiny">{% if product.inventory > 0 %}In stock{% else %}Out of stock{% endif %}</div>
+        </a>
+      {% else %}
+        <div class="muted">No products found.</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

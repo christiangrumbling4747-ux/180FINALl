@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Products · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>{% if current_user.role == 'admin' %}All products{% else %}My products{% endif %}</h1>
+      <p class="muted">Create, edit, and delete products and discounts.</p>
+    </div>
+
+    <div class="row-between">
+      <a class="btn" href="{{ url_for('manage.product_new') }}">Add product</a>
+    </div>
+
+    <div class="stack">
+      {% for product in products %}
+        {% set d = discount_by_product_id.get(product.id) %}
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div class="card-title">{{ product.title }}</div>
+              <div class="muted tiny">Vendor: {{ product.vendor.username }}</div>
+              <div class="muted tiny">Inventory: {{ product.inventory or 0 }}</div>
+              {% if d %}
+                <div class="muted tiny">Discount: {{ d.percent }}%</div>
+              {% endif %}
+            </div>
+            <div class="row-actions">
+              <a class="pill" href="{{ url_for('catalog.product_detail', product_id=product.id) }}">View</a>
+              <a class="pill" href="{{ url_for('manage.product_edit', product_id=product.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('manage.product_delete', product_id=product.id) }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="pill danger" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+          <div class="price-row">
+            <div class="price">${{ '%.2f'|format(product.price or 0) }}</div>
+          </div>
+        </div>
+      {% else %}
+        <div class="muted">No products yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign up · MultiVendor{% endblock %}
+
+{% block content %}
+  <div class="auth-grid">
+    <section class="auth-card">
+      <h2>Create your account</h2>
+      <p class="muted">Email must be unique. Choose customer or vendor.</p>
+
+      <form method="post" class="form">
+        {{ form.hidden_tag() }}
+
+        <div class="field">
+          {{ form.name.label }}
+          {{ form.name(class_='input', placeholder='your name') }}
+          {% for err in form.name.errors %}<div class="error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="field">
+          {{ form.email.label }}
+          {{ form.email(class_='input', placeholder='name@email.com') }}
+          {% for err in form.email.errors %}<div class="error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="field">
+          {{ form.username.label }}
+          {{ form.username(class_='input', placeholder='username') }}
+          {% for err in form.username.errors %}<div class="error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="field">
+          {{ form.password.label }}
+          {{ form.password(class_='input', placeholder='min 8 characters') }}
+          {% for err in form.password.errors %}<div class="error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="field">
+          {{ form.role.label }}
+          {{ form.role(class_='input select') }}
+          {% for err in form.role.errors %}<div class="error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <button class="btn full" type="submit">{{ form.submit.label.text }}</button>
+
+        <div class="helper-row">
+          <span class="muted">Already have an account?</span>
+          <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </div>
+      </form>
+    </section>
+
+    <aside class="auth-side">
+      <div class="side-badge">Nice UI</div>
+      <h3>Hover, transitions, polish</h3>
+      <p class="muted">We’ll keep this styling consistent across the app (header/footer on every page).</p>
+    </aside>
+  </div>
+{% endblock %}

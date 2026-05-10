@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Vendor Dashboard · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Vendor dashboard</h1>
+      <p class="muted">Add products, update inventory, and confirm received orders.</p>
+    </div>
+
+    <div class="grid2">
+      <a class="card card-link" href="{{ url_for('catalog.products_list') }}">
+        <div class="card-title">Browse products</div>
+        <div class="muted">See what customers see</div>
+      </a>
+      <a class="card card-link" href="{{ url_for('orders.vendor_orders') }}">
+        <div class="card-title">Received orders</div>
+        <div class="muted">Confirm and update status</div>
+      </a>
+    </div>
+  </section>
+{% endblock %}

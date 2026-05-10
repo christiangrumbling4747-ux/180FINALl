@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Admin dashboard</h1>
+      <p class="muted">Browse products and review orders.</p>
+    </div>
+
+    <div class="grid2">
+      <a class="card card-link" href="{{ url_for('catalog.products_list') }}">
+        <div class="card-title">Browse products</div>
+        <div class="muted">Search/filter as a customer</div>
+      </a>
+      <a class="card card-link" href="{{ url_for('orders.vendor_orders') }}">
+        <div class="card-title">Orders</div>
+        <div class="muted">Review all orders</div>
+      </a>
+    </div>
+  </section>
+{% endblock %}

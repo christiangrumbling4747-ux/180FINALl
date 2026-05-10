@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if mode == 'edit' %}Edit Product{% else %}New Product{% endif %} · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>{% if mode == 'edit' %}Edit product{% else %}Add product{% endif %}</h1>
+      <p class="muted">{% if current_user.role == 'admin' %}Admins can add products for any vendor.{% else %}Vendors can add their own products.{% endif %}</p>
+    </div>
+
+    <form method="post" class="form" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      {% if current_user.role == 'admin' %}
+        <div class="field">
+          <label for="vendor_id">Vendor</label>
+          <select class="input select" id="vendor_id" name="vendor_id" required>
+            <option value="">— Select vendor —</option>
+            {% for v in vendors %}
+              <option value="{{ v.id }}" {% if product and product.vendor_id == v.id %}selected{% endif %}>{{ v.username }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+
+      <div class="card">
+        <div class="card-title">Product details</div>
+
+        <div class="field">
+          <label for="title">Title</label>
+          <input class="input" id="title" name="title" type="text" maxlength="150" value="{{ product.title if product else '' }}" required />
+        </div>
+
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea class="input" id="description" name="description" rows="4">{{ product.description if product and product.description else '' }}</textarea>
+        </div>
+
+        <div class="field">
+          <label for="images">Image URL (you can paste any direct image link)</label>
+          <textarea class="input" id="images" name="images" rows="3" placeholder="https://example.com/image.jpg">{{ product.images if product and product.images else '' }}</textarea>
+          <div class="muted tiny" style="margin-top: 6px;">Optional: upload image files below (stored in /static/uploads/products).</div>
+          <input class="input" id="image_files" name="image_files" type="file" accept="image/*" multiple style="margin-top: 8px;" />
+          {% if product and product.primary_image_url %}
+            <div class="image-tile" style="margin-top:10px">
+              <img src="{{ product.primary_image_url }}" alt="{{ product.title }}" />
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="warranty">Warranty (optional)</label>
+          <input class="input" id="warranty" name="warranty" type="text" maxlength="100" value="{{ product.warranty if product and product.warranty else '' }}" />
+        </div>
+
+        <div class="field">
+          <label for="colors">Available colors (comma separated)</label>
+          <input class="input" id="colors" name="colors" type="text" maxlength="255" value="{{ product.colors if product and product.colors else '' }}" />
+        </div>
+
+        <div class="field">
+          <label for="sizes">Available sizes (comma separated)</label>
+          <input class="input" id="sizes" name="sizes" type="text" maxlength="255" value="{{ product.sizes if product and product.sizes else '' }}" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Pricing and inventory</div>
+
+        <div class="field">
+          <label for="price">Price</label>
+          <input class="input" id="price" name="price" type="number" step="0.01" min="0" value="{{ product.price if product else '' }}" required />
+        </div>
+
+        <div class="field">
+          <label for="inventory">Inventory</label>
+          <input class="input" id="inventory" name="inventory" type="number" step="1" min="0" value="{{ product.inventory if product else 0 }}" required />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Discount (optional)</div>
+
+        <div class="field">
+          <label for="discount_percent">Discount percent</label>
+          <input class="input" id="discount_percent" name="discount_percent" type="number" step="0.01" min="0" max="100" value="{{ discount.percent if discount else '' }}" />
+        </div>
+
+        <div class="field">
+          <label for="discount_start">Start date (optional)</label>
+          <input class="input" id="discount_start" name="discount_start" type="text" placeholder="YYYY-MM-DD or YYYY-MM-DD HH:MM" value="{{ discount.start_date.strftime('%Y-%m-%d %H:%M') if discount and discount.start_date else '' }}" />
+        </div>
+
+        <div class="field">
+          <label for="discount_end">End date (optional)</label>
+          <input class="input" id="discount_end" name="discount_end" type="text" placeholder="YYYY-MM-DD or YYYY-MM-DD HH:MM" value="{{ discount.end_date.strftime('%Y-%m-%d %H:%M') if discount and discount.end_date else '' }}" />
+        </div>
+
+        {% if mode == 'edit' and discount %}
+          <label class="muted tiny" style="display:flex; gap:8px; align-items:center">
+            <input type="checkbox" name="clear_discount" value="1" />
+            Clear discount
+          </label>
+        {% endif %}
+      </div>
+
+      <div class="row-between">
+        <a class="btn secondary" href="{{ url_for('manage.products_list') }}">Back</a>
+        <button class="btn" type="submit">Save</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

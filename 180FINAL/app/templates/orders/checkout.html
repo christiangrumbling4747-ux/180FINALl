@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Checkout</h1>
+      <p class="muted">Review items before placing the order.</p>
+    </div>
+
+    {% if not items %}
+      <div class="card">
+        <div class="muted">Your cart is empty.</div>
+        <div style="margin-top:12px">
+          <a class="btn" href="{{ url_for('catalog.products_list') }}">Browse products</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="stack">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div class="card-title">Order summary</div>
+              <div class="muted tiny">Review items before placing the order.</div>
+            </div>
+            <div class="price">${{ '%.2f'|format(grand_total) }}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Items</div>
+          <div class="list">
+            {% for item in items %}
+              <div class="row">
+                <div>
+                  <div>{{ item.product.title }}</div>
+                  <div class="muted tiny">Qty: {{ item.quantity }}</div>
+                </div>
+                <div class="price">${{ '%.2f'|format(item.price or item.product.price) }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Shipping & payment</div>
+
+          {% if not addresses or addresses|length == 0 %}
+            <div class="muted">Add a shipping address below to continue.</div>
+          {% else %}
+            <form method="post" action="{{ url_for('orders.place_order') }}" class="stack">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+              <div>
+                <label class="muted tiny" for="address_id">Shipping address</label>
+                <select class="input select" id="address_id" name="address_id" required>
+                  {% for a in addresses %}
+                    <option value="{{ a.id }}" {% if selected_address and a.id == selected_address.id %}selected{% endif %}>
+                      {% if a.is_default %}Default · {% endif %}{% if a.label %}{{ a.label }} · {% endif %}{{ a.short }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div>
+                <label class="muted tiny" for="payment_method">Payment method</label>
+                <select class="input select" id="payment_method" name="payment_method" required style="max-width:260px">
+                  <option value="card">Card</option>
+                  <option value="paypal">PayPal</option>
+                  <option value="cod">Cash on delivery</option>
+                </select>
+              </div>
+
+              <div id="card_fields" class="grid" style="grid-template-columns: 2fr 1fr 1fr; gap: 12px;">
+                <div style="grid-column: 1 / -1;">
+                  <label class="muted tiny" for="card_name">Name on card</label>
+                  <input class="input" id="card_name" name="card_name" type="text" autocomplete="cc-name" placeholder="Name as shown on card" data-card-required="1" />
+                </div>
+                <div style="grid-column: 1 / -1;">
+                  <label class="muted tiny" for="card_number">Card number</label>
+                  <input class="input" id="card_number" name="card_number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1111 2222 3333 4444" data-card-required="1" />
+                </div>
+
+                <div>
+                  <label class="muted tiny" for="card_exp_month">Exp month</label>
+                  <input class="input" id="card_exp_month" name="card_exp_month" type="number" min="1" max="12" inputmode="numeric" autocomplete="cc-exp-month" placeholder="MM" data-card-required="1" />
+                </div>
+
+                <div>
+                  <label class="muted tiny" for="card_exp_year">Exp year</label>
+                  <input class="input" id="card_exp_year" name="card_exp_year" type="number" min="2020" max="2100" inputmode="numeric" autocomplete="cc-exp-year" placeholder="YYYY" data-card-required="1" />
+                </div>
+
+                <div>
+                  <label class="muted tiny" for="card_cvv">CVV</label>
+                  <input class="input" id="card_cvv" name="card_cvv" type="password" minlength="3" maxlength="4" inputmode="numeric" autocomplete="cc-csc" data-card-required="1" />
+                </div>
+              </div>
+
+              <div class="row-between">
+                <div class="muted tiny">Total: ${{ '%.2f'|format(grand_total) }}</div>
+                <button class="btn" type="submit">Place order</button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          {% set addr_open = (not addresses or addresses|length == 0) or edit_address %}
+          <details {% if addr_open %}open{% endif %}>
+            <summary style="list-style: none; cursor: pointer;">
+              <div class="row-between">
+                <div>
+                  <div class="card-title">Saved addresses</div>
+                  <div class="muted tiny">Choose a default address and edit or delete saved addresses.</div>
+                </div>
+                <div class="muted tiny">Click to {% if addr_open %}collapse{% else %}expand{% endif %}</div>
+              </div>
+            </summary>
+
+            {% if addresses and addresses|length > 0 %}
+              <div class="list" style="margin-top: 12px;">
+                {% for a in addresses %}
+                  <div class="row" style="align-items: flex-start;">
+                    <div style="flex: 1;">
+                      <div>
+                        <strong>{% if a.label %}{{ a.label }}{% else %}Address{% endif %}</strong>
+                        {% if a.is_default %}<span class="muted tiny"> · Default</span>{% endif %}
+                      </div>
+                      <div class="muted tiny" style="margin-top: 4px;">
+                        {{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}<br />
+                        {{ a.city }}{% if a.state %}, {{ a.state }}{% endif %}{% if a.postal_code %} {{ a.postal_code }}{% endif %}<br />
+                        {{ a.country }}
+                      </div>
+                    </div>
+
+                    <div class="row-actions">
+                      {% if not a.is_default %}
+                        <form method="post" action="{{ url_for('orders.checkout_address_set_default', address_id=a.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                          <button class="btn secondary" type="submit">Make default</button>
+                        </form>
+                      {% endif %}
+                      <a class="btn secondary" href="{{ url_for('orders.checkout', edit_address_id=a.id) }}">Edit</a>
+                      <form method="post" action="{{ url_for('orders.checkout_address_delete', address_id=a.id) }}" onsubmit="return confirm('Delete this address?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button class="btn secondary" type="submit">Delete</button>
+                      </form>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="muted" style="margin-top: 12px;">No addresses saved yet.</div>
+            {% endif %}
+
+            <div style="margin-top: 16px;">
+              {% if edit_address %}
+                <div class="card-title">Edit address</div>
+                <form method="post" action="{{ url_for('orders.checkout_address_edit', address_id=edit_address.id) }}" class="stack">
+              {% else %}
+                <div class="card-title">Add new address</div>
+                <form method="post" action="{{ url_for('orders.checkout_address_new') }}" class="stack">
+              {% endif %}
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+                <div>
+                  <label class="muted tiny" for="label">Label (optional)</label>
+                  <input class="input" id="label" name="label" type="text" value="{{ edit_address.label if edit_address else '' }}" placeholder="Home, Dorm, Work" />
+                </div>
+                <div>
+                  <label class="muted tiny" for="line1">Address line 1</label>
+                  <input class="input" id="line1" name="line1" type="text" required value="{{ edit_address.line1 if edit_address else '' }}" />
+                </div>
+                <div>
+                  <label class="muted tiny" for="line2">Address line 2 (optional)</label>
+                  <input class="input" id="line2" name="line2" type="text" value="{{ edit_address.line2 if edit_address else '' }}" />
+                </div>
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 12px;">
+                  <div>
+                    <label class="muted tiny" for="city">City</label>
+                    <input class="input" id="city" name="city" type="text" required value="{{ edit_address.city if edit_address else '' }}" />
+                  </div>
+                  <div>
+                    <label class="muted tiny" for="state">State (optional)</label>
+                    <input class="input" id="state" name="state" type="text" value="{{ edit_address.state if edit_address else '' }}" />
+                  </div>
+                </div>
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 12px;">
+                  <div>
+                    <label class="muted tiny" for="postal_code">Postal code (optional)</label>
+                    <input class="input" id="postal_code" name="postal_code" type="text" value="{{ edit_address.postal_code if edit_address else '' }}" />
+                  </div>
+                  <div>
+                    <label class="muted tiny" for="country">Country</label>
+                    <input class="input" id="country" name="country" type="text" required value="{{ edit_address.country if edit_address else 'US' }}" />
+                  </div>
+                </div>
+
+                <label class="muted tiny">
+                  <input type="checkbox" name="set_default" value="1" {% if edit_address and edit_address.is_default %}checked{% endif %} />
+                  Set as default
+                </label>
+
+                <div class="row-between">
+                  <button class="btn" type="submit">{% if edit_address %}Save changes{% else %}Save address{% endif %}</button>
+                  {% if edit_address %}
+                    <a class="btn secondary" href="{{ url_for('orders.checkout') }}">Cancel</a>
+                  {% endif %}
+                </div>
+              </form>
+            </div>
+          </details>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <script>
+    (function(){
+      const method = document.getElementById('payment_method');
+      const cardFields = document.getElementById('card_fields');
+      if (!method || !cardFields) return;
+
+      const cardInputs = Array.from(cardFields.querySelectorAll('[data-card-required="1"]'));
+
+      function sync(){
+        const isCard = (method.value || '').toLowerCase() === 'card';
+        cardFields.style.display = isCard ? 'grid' : 'none';
+        cardInputs.forEach((el) => {
+          el.required = isCard;
+          if (!isCard) el.value = '';
+        });
+      }
+
+      method.addEventListener('change', sync);
+      sync();
+    })();
+  </script>
+{% endblock %}

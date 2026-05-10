@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Home · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div class="hero-card">
+      <h1>MultiVendor</h1>
+      <p class="muted">Browse products, add to cart, and place orders.</p>
+
+      <div class="cta-row">
+        <a class="btn" href="{{ url_for('catalog.products_list') }}">Browse products</a>
+        {% if not current_user.is_authenticated %}
+          <a class="btn secondary" href="{{ url_for('auth.signup') }}">Create account</a>
+          <a class="pill" href="{{ url_for('auth.login') }}">Log in</a>
+        {% else %}
+          <a class="btn secondary" href="{{ url_for('account.dashboard_root') }}">Go to dashboard</a>
+        {% endif %}
+      </div>
+
+      {% if products %}
+        <div style="margin-top:14px">
+          <div class="muted tiny">New products</div>
+          <div class="cta-row" style="margin-top:10px">
+            {% for p in products %}
+              <a class="pill" href="{{ url_for('catalog.product_detail', product_id=p.id) }}">{{ p.title }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

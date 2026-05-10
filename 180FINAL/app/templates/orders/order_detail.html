@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Order · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Order</h1>
+      <p class="muted">Status: {{ order.status }}</p>
+    </div>
+
+    <div class="card">
+      <div class="kv">
+        <div class="k">Customer</div>
+        <div class="v">{{ order.customer.username }}</div>
+      </div>
+      <div class="kv">
+        <div class="k">Vendor</div>
+        <div class="v">{{ order.product.vendor.username if order.product and order.product.vendor else '—' }}</div>
+      </div>
+      <div class="kv">
+        <div class="k">Product</div>
+        <div class="v">{{ order.product.title }}</div>
+      </div>
+      <div class="kv">
+        <div class="k">Quantity</div>
+        <div class="v">{{ order.items }}</div>
+      </div>
+      <div class="kv">
+        <div class="k">Total</div>
+        <div class="v price">${{ '%.2f'|format(order.total_price or 0) }}</div>
+      </div>
+      <div class="kv">
+        <div class="k">Date</div>
+        <div class="v">{{ order.created_at }}</div>
+      </div>
+    </div>
+
+    {% if mode == 'vendor' %}
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="card-title">Update status</div>
+            <div class="muted tiny">Keep it simple for demo.</div>
+          </div>
+          <form method="post" action="{{ url_for('orders.vendor_update_status', user_id=order.user_id, product_id=order.product_id) }}" class="row-actions">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <select class="input select" name="status" style="max-width:220px">
+              {% for s in allowed_statuses %}
+                <option value="{{ s }}" {% if s == order.status %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn" type="submit">Save</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="row-between">
+        {% if mode == 'vendor' %}
+          <a class="btn secondary" href="{{ url_for('orders.vendor_orders') }}">Back to orders</a>
+        {% else %}
+          <a class="btn secondary" href="{{ url_for('orders.customer_orders') }}">Back to orders</a>
+        {% endif %}
+        {% if mode == 'customer' %}
+          <a class="btn" href="{{ url_for('complaints.new_complaint', product_id=order.product_id) }}">File complaint</a>
+        {% endif %}
+        <a class="btn secondary" href="{{ url_for('catalog.product_detail', product_id=order.product_id) }}">View product</a>
+        <a class="btn secondary" href="{{ url_for('catalog.products_list') }}">Browse products</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

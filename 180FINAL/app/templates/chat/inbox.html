@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Messages</h1>
+      <p class="muted">Your conversations.</p>
+    </div>
+
+    {% if not conversations %}
+      <div class="card">
+        <div class="muted">No messages yet.</div>
+      </div>
+    {% else %}
+      <div class="stack">
+        {% for c in conversations %}
+          <a class="card card-link" href="{{ url_for('chat.thread', other_user_id=c.user_id) }}">
+            <div class="row-between">
+              <div>
+                <div class="card-title">
+                  {% if c.user %}{{ c.user.username }}{% else %}User {{ c.user_id }}{% endif %}
+                </div>
+                {% if c.user %}
+                  <div class="muted tiny">Role: {{ c.user.role }}</div>
+                {% endif %}
+              </div>
+              <div class="tag">chat</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

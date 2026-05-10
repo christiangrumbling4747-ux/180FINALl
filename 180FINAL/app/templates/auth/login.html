@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Login · MultiVendor{% endblock %}
+
+{% block content %}
+  <div class="auth-grid">
+    <section class="auth-card">
+      <h2>Welcome back</h2>
+      <p class="muted">Sign in with username+password or email+password.</p>
+
+      <form method="post" class="form">
+        {{ form.hidden_tag() }}
+
+        <div class="field">
+          {{ form.identifier.label }}
+          {{ form.identifier(class_='input', placeholder='username or email') }}
+          {% for err in form.identifier.errors %}<div class="error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <div class="field">
+          {{ form.password.label }}
+          {{ form.password(class_='input', placeholder='your password') }}
+          {% for err in form.password.errors %}<div class="error">{{ err }}</div>{% endfor %}
+        </div>
+
+        <button class="btn full" type="submit">{{ form.submit.label.text }}</button>
+
+        <div class="helper-row">
+          <span class="muted">No account?</span>
+          <a href="{{ url_for('auth.signup') }}">Create one</a>
+        </div>
+      </form>
+    </section>
+
+    <aside class="auth-side">
+      <div class="side-badge">Secure auth</div>
+      <h3>Passwords are hashed</h3>
+      <p class="muted">Stored using salted hashing (Werkzeug). Sessions are handled via Flask-Login.</p>
+    </aside>
+  </div>
+{% endblock %}

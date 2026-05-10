@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.title }} · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>{{ product.title }}</h1>
+      {% if vendor %}<p class="muted tiny">Vendor: {{ vendor.username }}</p>{% endif %}
+      {% if product.description %}<p class="muted">{{ product.description }}</p>{% endif %}
+      {% if product.warranty %}<p class="muted tiny">Warranty: {{ product.warranty }}</p>{% endif %}
+      {% if product.colors %}<p class="muted tiny">Colors: {{ product.colors }}</p>{% endif %}
+      {% if product.sizes %}<p class="muted tiny">Sizes: {{ product.sizes }}</p>{% endif %}
+    </div>
+
+    {% if product.primary_image_url %}
+      <div class="card">
+        <div class="card-title">Image</div>
+        <div class="image-tile" style="margin-top:10px">
+          <img src="{{ product.primary_image_url }}" alt="{{ product.title }}" />
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      {% set discount_active = discount and ((not discount.start_date_date) or discount.start_date_date <= today) and ((not discount.end_date_date) or discount.end_date_date >= today) %}
+      {% set percent = (discount.percent if discount_active else 0) %}
+      {% set discounted = (product.price * (1 - (percent / 100))) if discount_active else product.price %}
+
+      <div class="row-between">
+        <div>
+          <div class="card-title">Price</div>
+          <div class="muted tiny">Inventory: {{ product.inventory }}</div>
+          {% if discount_active and discount.end_date_date %}
+            <div class="muted tiny">Discount ends: {{ discount.end_date_date }}</div>
+          {% endif %}
+        </div>
+        <div class="price-row">
+          <div class="price">${{ '%.2f'|format(discounted) }}</div>
+          {% if discount_active %}
+            <div class="old">${{ '%.2f'|format(product.price) }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if current_user.is_authenticated and current_user.role == 'customer' %}
+        {% if vendor %}
+          <div class="row-between" style="margin-top:12px">
+            <a class="btn secondary" href="{{ url_for('chat.vendor_thread', vendor_id=vendor.id) }}">Message vendor</a>
+          </div>
+        {% endif %}
+        <form class="cart-row" method="post" action="{{ url_for('cart.add_to_cart') }}" style="margin-top:12px">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <input type="hidden" name="product_id" value="{{ product.id }}" />
+
+          <input class="input" type="number" name="quantity" min="1" max="999" value="1" {% if product.inventory <= 0 %}disabled{% endif %} />
+          <button class="btn" type="submit" {% if product.inventory <= 0 %}disabled{% endif %}>Add to cart</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <div class="card-title">Reviews</div>
+          <div class="muted tiny">{{ reviews|length }} shown · {{ review_count }} total</div>
+        </div>
+        <div class="tag">{{ '%.1f'|format(avg_rating) }}/10</div>
+      </div>
+
+      <form method="get" action="{{ url_for('catalog.product_detail', product_id=product.id) }}" class="helper-row" style="margin-top:10px">
+        <select class="input select" name="sort" style="max-width:220px">
+          <option value="recent" {% if review_sort == 'recent' %}selected{% endif %}>Newest</option>
+          <option value="rating_desc" {% if review_sort == 'rating_desc' %}selected{% endif %}>Rating: high → low</option>
+          <option value="rating_asc" {% if review_sort == 'rating_asc' %}selected{% endif %}>Rating: low → high</option>
+        </select>
+
+        <select class="input select" name="rating" style="max-width:200px">
+          <option value="" {% if not rating_filter %}selected{% endif %}>All ratings</option>
+          {% for r in range(10, 0, -1) %}
+            <option value="{{ r }}" {% if rating_filter == r %}selected{% endif %}>{{ r }}</option>
+          {% endfor %}
+        </select>
+
+        <button class="btn" type="submit">Apply</button>
+      </form>
+
+      {% if reviews %}
+        <div class="list" style="margin-top:14px">
+          {% for r in reviews %}
+            <div class="row">
+              <div>
+                <div><strong>{{ r.user.username }}</strong> <span class="muted tiny">· {{ r.rating }}/10</span></div>
+                <div style="margin-top:8px" class="muted">{{ r.body }}</div>
+              </div>
+              <div class="tag">{{ r.rating }}/10</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="muted" style="margin-top:12px">No reviews yet.</div>
+      {% endif %}
+
+      {% if current_user.is_authenticated and current_user.role == 'customer' %}
+        <div class="card" style="margin-top:14px">
+          <div class="card-title">Write a review</div>
+
+          {% if not purchased %}
+            <div class="muted" style="margin-top:8px">You can review this product after you purchase it.</div>
+          {% elif already_reviewed %}
+            <div class="muted" style="margin-top:8px">You already reviewed this product.</div>
+          {% elif can_review %}
+            <form method="post" action="{{ url_for('reviews.create_review', product_id=product.id) }}" class="form" style="margin-top:10px">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+              <div class="field">
+                <label for="rating">Rating</label>
+                <select class="input select" id="rating" name="rating" style="max-width:220px" required>
+                  {% for r in range(10, 0, -1) %}
+                    <option value="{{ r }}">{{ r }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="body">Review</label>
+                <textarea class="input" id="body" name="body" rows="4" minlength="10" maxlength="2000" placeholder="What did you think?" required></textarea>
+              </div>
+
+              <button class="btn" type="submit">Submit review</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

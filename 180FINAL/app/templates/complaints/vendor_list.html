@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaints · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Complaints</h1>
+      <p class="muted">Complaints for your orders.</p>
+    </div>
+
+    {% if not items %}
+      <div class="card">
+        <div class="muted">No complaints yet.</div>
+      </div>
+    {% else %}
+      <div class="stack">
+        {% for it in items %}
+          {% set c = it.complaint %}
+          <a class="card card-link" href="{{ it.detail_url }}">
+            <div class="row-between">
+              <div>
+                <div class="card-title">{{ c.title or 'Complaint' }}</div>
+                {% if it.product_title %}<div class="muted tiny">Product: {{ it.product_title }}</div>{% endif %}
+                <div class="muted tiny">Status: {{ c.status }} · {{ c.created_at }}</div>
+                <div class="muted tiny">Customer: {{ it.customer_username }}</div>
+              </div>
+              <div class="tag">{{ c.status }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

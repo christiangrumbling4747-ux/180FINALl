@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Cart · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Your cart</h1>
+      <p class="muted">Items stay saved when you log back in.</p>
+    </div>
+
+    {% if not items %}
+      <div class="card">
+        <div class="muted">Your cart is empty.</div>
+        <div style="margin-top:12px">
+          <a class="btn" href="{{ url_for('catalog.products_list') }}">Browse products</a>
+        </div>
+      </div>
+    {% else %}
+      <div class="stack">
+        {% for item in items %}
+          <div class="card">
+            <div class="row-between">
+              <div>
+                <div class="card-title">{{ item.product.title }}</div>
+                <div class="muted tiny">Vendor: {{ item.product.vendor.username }}</div>
+              </div>
+              <div class="price">${{ '%.2f'|format(item.price or item.product.price) }}</div>
+            </div>
+
+            <div class="row-between" style="margin-top:12px">
+              <form class="row-actions" method="post" action="{{ url_for('cart.update_item', product_id=item.product_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <label class="muted tiny" style="min-width:70px">Qty</label>
+                <input class="input" style="max-width:120px" type="number" name="quantity" min="1" max="999" value="{{ item.quantity }}" />
+                <button class="pill" type="submit">Update</button>
+              </form>
+
+              <form method="post" action="{{ url_for('cart.delete_item', product_id=item.product_id) }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button class="pill danger" type="submit">Remove</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+
+        <div class="card">
+          <div class="row-between">
+            <div class="card-title">Total</div>
+            <div class="price">${{ '%.2f'|format(total) }}</div>
+          </div>
+          <div class="row-between" style="margin-top:12px">
+            <form method="post" action="{{ url_for('cart.clear_cart') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn secondary" type="submit">Clear cart</button>
+            </form>
+            <a class="btn" href="{{ url_for('orders.checkout') }}">Checkout</a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}My Reviews · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>My reviews</h1>
+      <p class="muted">Reviews you submitted.</p>
+    </div>
+
+    {% if not reviews %}
+      <div class="card">
+        <div class="muted">No reviews yet.</div>
+      </div>
+    {% else %}
+      <div class="stack">
+        {% for r in reviews %}
+          <a class="card card-link" href="{{ url_for('catalog.product_detail', product_id=r.product_id) }}">
+            <div class="row-between">
+              <div>
+                <div class="card-title">{{ r.product.title }}</div>
+                <div class="muted tiny">Rating: {{ r.rating }}/10</div>
+              </div>
+              <div class="tag">{{ r.rating }}/10</div>
+            </div>
+            <div style="margin-top:10px" class="muted">{{ r.body }}</div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

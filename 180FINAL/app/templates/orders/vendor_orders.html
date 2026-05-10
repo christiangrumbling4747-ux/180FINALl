@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Orders · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Orders</h1>
+      <p class="muted">Orders received for your listings.</p>
+    </div>
+
+    {% if not orders %}
+      <div class="card">
+        <div class="muted">No orders yet.</div>
+      </div>
+    {% else %}
+      <div class="stack">
+        {% for order in orders %}
+          <a class="card card-link" href="{{ url_for('orders.vendor_order_detail', user_id=order.user_id, product_id=order.product_id) }}">
+            <div class="row-between">
+              <div>
+                <div class="card-title">Order · {{ order.product.title }}</div>
+                <div class="muted tiny">Customer: {{ order.customer.username }}</div>
+                <div class="muted tiny">Status: {{ order.status }}</div>
+              </div>
+              <div class="price">${{ '%.2f'|format(order.total_price or 0) }}</div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

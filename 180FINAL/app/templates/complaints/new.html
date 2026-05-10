@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}New Complaint · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>Submit a complaint</h1>
+      <p class="muted">Order · {{ product.title }}</p>
+    </div>
+
+    <div class="card">
+      <form method="post" action="{{ url_for('complaints.create_complaint', product_id=product.id) }}" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="field">
+          <label for="title">Title</label>
+          <input class="input" id="title" name="title" type="text" maxlength="120" placeholder="Short summary..." required />
+        </div>
+
+        <div class="field">
+          <label for="demand">What do you want?</label>
+          <select class="input select" id="demand" name="demand" required>
+            <option value="return">Return</option>
+            <option value="refund">Refund</option>
+            <option value="warranty">Warranty claim</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="reason">Reason</label>
+          <select class="input select" id="reason" name="reason">
+            {% for r in reasons %}
+              <option value="{{ r }}">{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="description">What happened?</label>
+          <textarea class="input" id="description" name="description" rows="5" placeholder="Describe the issue..." required></textarea>
+          <div class="muted tiny">Minimum 10 characters.</div>
+        </div>
+
+        <div class="row-between">
+          <a class="btn secondary" href="{{ url_for('orders.customer_order_detail', product_id=product.id) }}">Back to order</a>
+          <button class="btn" type="submit">Submit complaint</button>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

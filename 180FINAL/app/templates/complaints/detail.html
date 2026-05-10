@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Complaint · MultiVendor{% endblock %}
+
+{% block content %}
+  <section class="page">
+    <div class="page-head">
+      <h1>{{ complaint.title or 'Complaint' }}</h1>
+      <p class="muted">Status: {{ complaint.status }}</p>
+    </div>
+
+    <div class="card">
+      <div class="kv">
+        <div class="k">Customer</div>
+        <div class="v">{{ complaint.user.username if complaint.user else complaint.user_id }}</div>
+      </div>
+      <div class="kv">
+        <div class="k">Date</div>
+        <div class="v">{{ complaint.created_at }}</div>
+      </div>
+      {% if product_title %}
+        <div class="kv">
+          <div class="k">Product</div>
+          <div class="v">
+            {% if product %}
+              <a class="pill" href="{{ url_for('catalog.product_detail', product_id=product.id) }}">{{ product_title }}</a>
+            {% else %}
+              {{ product_title }}
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+      {% if reason %}
+        <div class="kv">
+          <div class="k">Reason</div>
+          <div class="v">{{ reason }}</div>
+        </div>
+      {% endif %}
+      <div class="kv">
+        <div class="k">Demand</div>
+        <div class="v">{{ complaint.demand or '—' }}</div>
+      </div>
+      <div class="kv">
+        <div class="k">Description</div>
+        <div class="v">{{ complaint.description or '—' }}</div>
+      </div>
+      {% if complaint.resolution_note %}
+        <div class="kv">
+          <div class="k">Resolution</div>
+          <div class="v">{{ complaint.resolution_note }}</div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if mode in ['vendor', 'admin'] %}
+      <div class="card">
+        <div class="card-title">Update complaint</div>
+        <form method="post" action="{{ update_url }}" class="form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+          <div class="field">
+            <label for="status">Status</label>
+            <select class="input select" id="status" name="status" style="max-width:260px">
+              {% for s in allowed_statuses %}
+                <option value="{{ s }}" {% if s == complaint.status %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="resolution_note">Resolution note (optional)</label>
+            <textarea class="input" id="resolution_note" name="resolution_note" rows="4" placeholder="Add a short note..."></textarea>
+          </div>
+
+          <div class="row-between">
+            <a class="btn secondary" href="{{ back_url }}">Back</a>
+            <button class="btn" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    {% else %}
+      <div class="card">
+        <div class="row-between">
+          <a class="btn secondary" href="{{ back_url }}">Back</a>
+          {% if product %}
+            <a class="btn secondary" href="{{ url_for('orders.customer_order_detail', product_id=product.id) }}">View order</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

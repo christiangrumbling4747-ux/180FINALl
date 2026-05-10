@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}MultiVendor{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav">
+        <div class="nav-left">
+          <a class="brand" href="{{ url_for('main.index') }}" aria-label="MultiVendor">
+            <img
+              class="brand-logo"
+              src="{{ url_for('static', filename='img/logo.png') }}"
+              alt=""
+              onload="this.nextElementSibling.style.display='none'"
+              onerror="this.style.display='none'"
+            />
+            <span class="brand-text">MultiVendor</span>
+          </a>
+        </div>
+
+        <div class="nav-center">
+          <div class="nav-links">
+            <a class="pill" href="{{ url_for('main.index') }}">Home</a>
+            <a class="pill" href="{{ url_for('catalog.products_list') }}">Products</a>
+            {% if current_user.is_authenticated %}
+              {% if current_user.role == 'customer' %}
+                <a class="pill" href="{{ url_for('cart.view_cart') }}">Cart</a>
+                <a class="pill" href="{{ url_for('orders.customer_orders') }}">Orders</a>
+                <a class="pill" href="{{ url_for('reviews.my_reviews') }}">Reviews</a>
+                <a class="pill" href="{{ url_for('complaints.customer_complaints') }}">Complaints</a>
+              {% elif current_user.role in ['vendor', 'admin'] %}
+                <a class="pill" href="{{ url_for('manage.products_list') }}">Manage</a>
+                <a class="pill" href="{{ url_for('orders.vendor_orders') }}">Orders</a>
+                <a class="pill" href="{{ url_for('complaints.vendor_complaints') }}">Complaints</a>
+              {% endif %}
+              <a class="pill" href="{{ url_for('chat.inbox') }}">Messages</a>
+              <a class="pill" href="{{ url_for('account.dashboard_root') }}">Dashboard</a>
+              <a class="pill" href="{{ url_for('account.my_account') }}">My account</a>
+            {% else %}
+              <a class="pill" href="{{ url_for('auth.login') }}">Login</a>
+              <a class="pill" href="{{ url_for('auth.signup') }}">Sign up</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="nav-right">
+          {% if current_user.is_authenticated %}
+            <span class="nav-user">Hi, {{ current_user.username }}</span>
+            <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="linklike" type="submit">Logout</button>
+            </form>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-title">
+            <img
+              class="brand-logo"
+              src="{{ url_for('static', filename='img/logo.png') }}"
+              alt=""
+              onload="this.nextElementSibling.style.display='none'"
+              onerror="this.style.display='none'"
+            />
+            <span class="brand-text">MultiVendor</span>
+          </div>
+          <div class="footer-sub">A multi-vendor demo.</div>
+        </div>
+        <div class="footer-links"></div>
+      </div>
+    </footer>
+  </body>
+</html>
